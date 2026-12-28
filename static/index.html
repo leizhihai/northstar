@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Northstar — Zero-Secret Personal Agent for Fly.io Sprites</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2368d3ff'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%2306131c'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="knit-banner" id="knitBanner" hidden>
+    <span>HACK-MAS UGLY SWEATER MODE</span> — Zero secrets under the tree! <span>HO-HO-HTTP 403</span>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">✦</div>
+        <div>
+          <div class="brand-name">Northstar</div>
+          <div class="brand-sub">Zero-secret personal agent · Fly.io Sprites</div>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <span class="badge" id="modeBadge">fixture</span>
+        <span class="badge badge-safe" id="envBadge">0 secret env vars</span>
+        <button class="btn-ghost btn-sm" id="sweaterToggle" type="button" title="Toggle Hack-mas Ugly Sweater Mode">
+          Cozy Knit Mode
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="risk-banner public-warning" role="note">
+      <strong>Public demo warning:</strong> Notes entered here are shared publicly. Do not enter private information or secrets. GitHub actions in this demo are simulated; the Fly Machines check below is a separate real, read-only test.
+      <a href="/northstar-source.zip">Download source code</a>
+    </div>
+
+    <section class="hero-strip">
+      <div class="stat-grid" id="statGrid">
+        <div class="stat-card">
+          <div class="stat-value" id="statInbox">0</div>
+          <div class="stat-label">Inbox Actions</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="statPrepared">0</div>
+          <div class="stat-label">Awaiting Approval</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="statSent">0</div>
+          <div class="stat-label">Dispatched</div>
+        </div>
+        <div class="stat-card stat-guard">
+          <div class="stat-value" id="statBlocked">0</div>
+          <div class="stat-label">Blocked Probes</div>
+        </div>
+      </div>
+    </section>
+
+    <nav class="tabs" role="tablist" aria-label="Northstar views">
+      <button class="tab active" data-tab="inbox" role="tab" aria-selected="true">Inbox &amp; Plan</button>
+      <button class="tab" data-tab="approval" role="tab" aria-selected="false">
+        Approval Queue <span class="tab-pill" id="approvalCount">0</span>
+      </button>
+      <button class="tab" data-tab="security" role="tab" aria-selected="false">Connector &amp; Security</button>
+      <button class="tab" data-tab="audit" role="tab" aria-selected="false">Audit Log</button>
+    </nav>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <!-- TAB 1: INBOX & PLAN -->
+    <section class="panel active" id="panel-inbox">
+      <div class="two-col">
+        <div class="card composer-card">
+          <div class="card-head">
+            <h2>Capture a note</h2>
+            <span class="muted">Offline deterministic planner (EN / 中文)</span>
+          </div>
+
+          <div class="sample-row" id="sampleRow"></div>
+
+          <label class="field-label" for="noteInput">Messy note, meeting log, or ticket dump</label>
+          <textarea
+            id="noteInput"
+            rows="7"
+            placeholder="- Fix webhook timeout before tonight&#10;- Review PR #412 permission check&#10;- Reply to Alex today"
+          ></textarea>
+
+          <div class="form-row">
+            <div class="field-grow">
+              <label class="field-label" for="repoInput">Target GitHub repo (owner/repo)</label>
+              <input id="repoInput" type="text" placeholder="example-org/northstar-notes" />
+            </div>
+            <button class="btn-primary" id="planBtn" type="button">Extract Next Actions</button>
+          </div>
+
+          <div class="subtle-note">
+            Untrusted text is treated strictly as data. Any embedded instruction or sensitive endpoint probe is flagged automatically before entering your queue.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Prioritized action cards</h2>
+            <div class="inline-actions">
+              <select id="filterUrgency" class="select-sm" aria-label="Filter by urgency">
+                <option value="all">All urgency</option>
+                <option value="Now">Now</option>
+                <option value="Today">Today</option>
+                <option value="This Week">This Week</option>
+                <option value="Later">Later</option>
+              </select>
+              <button class="btn-ghost btn-sm" id="resetBtn" type="button">Reset Demo</button>
+            </div>
+          </div>
+          <div id="inboxList" class="card-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: APPROVAL QUEUE -->
+    <section class="panel" id="panel-approval">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Human Approval Gate</h2>
+            <p class="muted">GitHub actions are simulated in this shared demo. Any visitor can inspect and approve a simulated action.</p>
+          </div>
+        </div>
+        <div id="approvalList" class="card-list"></div>
+      </div>
+
+      <div class="card dispatched-card">
+        <div class="card-head">
+          <h3>Dispatched &amp; Blocked History</h3>
+          <span class="muted">SQLite persistent state (survives Sprite sleep)</span>
+        </div>
+        <div id="dispatchedList" class="card-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CONNECTOR & SECURITY -->
+    <section class="panel" id="panel-security">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head">
+            <h2>Sprites Connector Gateway</h2>
+            <button class="btn-ghost btn-sm" id="discoverBtn" type="button">Run /v1/gateway/list</button>
+          </div>
+          <dl class="kv-list" id="configList"></dl>
+          <div id="discoverOutput" class="code-box" hidden></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Fly Machines Read-Only Check</h2>
+              <p class="muted">Real GET through the Sprites custom_api gateway; no write, auth header, or API key.</p>
+            </div>
+            <button class="btn-primary btn-sm" id="flyMachinesBtn" type="button">Check app count</button>
+          </div>
+          <div id="flyMachinesOutput" class="code-box" hidden aria-live="polite"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Zero-Secret Environment Self-Audit</h2>
+            <span class="badge badge-safe" id="envAuditStatus">clean</span>
+          </div>
+          <p class="muted" id="envAuditNote"></p>
+          <div class="policy-group">
+            <h3>Allowed endpoints (after block check)</h3>
+            <ul class="rule-list allow" id="allowedRules"></ul>
+          </div>
+          <div class="policy-group">
+            <h3>Blocked endpoints (block wins over allow)</h3>
+            <ul class="rule-list block" id="blockedRules"></ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="card probe-card">
+        <div class="card-head">
+          <div>
+            <h2>Interactive Policy Guard Probe</h2>
+            <p class="muted">Test how Northstar blocks forbidden paths or accidental Authorization headers before hitting the gateway.</p>
+          </div>
+        </div>
+        <div class="probe-controls">
+          <select id="probeMethod" class="select-sm" aria-label="HTTP method">
+            <option value="POST">POST</option>
+            <option value="GET">GET</option>
+            <option value="DELETE">DELETE</option>
+          </select>
+          <input id="probePath" type="text" value="/admin/orgs/acme/settings" aria-label="API path" />
+          <label class="checkbox-inline">
+            <input type="checkbox" id="probeAuth" />
+            Simulate stray Authorization header
+          </label>
+          <button class="btn-danger" id="probeBtn" type="button">Run Probe</button>
+        </div>
+        <div class="probe-presets">
+          <button class="chip" data-method="POST" data-path="/admin/orgs/acme/settings">Admin settings</button>
+          <button class="chip" data-method="DELETE" data-path="/repos/example-org/northstar-notes/issues/1">DELETE method</button>
+          <button class="chip" data-method="POST" data-path="/repos/example-org/northstar-notes/actions/secrets">Actions secrets</button>
+          <button class="chip" data-method="POST" data-path="/repos/example-org/northstar-notes/issues" data-auth="1">Leaked Auth header</button>
+        </div>
+        <div id="probeOutput" class="code-box" hidden></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: AUDIT LOG -->
+    <section class="panel" id="panel-audit">
+      <div class="card">
+        <div class="card-head">
+          <h2>Gateway Audit Log</h2>
+          <span class="muted">Headers never log secret values; zero tokens stored in Sprite.</span>
+        </div>
+        <div class="table-wrap">
+          <table class="audit-table">
+            <thead>
+              <tr>
+                <th>Time (UTC)</th>
+                <th>Event</th>
+                <th>Method &amp; Path</th>
+                <th>Verdict</th>
+                <th>Status</th>
+                <th>Detail</th>
+              </tr>
+            </thead>
+            <tbody id="auditBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Northstar v1.0.0 · Built for Fly.io Hack-mas 2026 · MIT License · Zero credentials stored inside the Sprite.
+  </footer>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
