@@ -1,0 +1,22 @@
+{
+  "description": "Recommended Fly.io Sprites GitHub Connector policy for Northstar",
+  "sprite_access": {
+    "name_prefix": "northstar-",
+    "required_labels": ["northstar"],
+    "allow_all_sprites": false
+  },
+  "allowed_endpoints": [
+    "/repos/<owner>/<repo>/issues",
+    "/repos/<owner>/<repo>/issues/*",
+    "/repos/<owner>/<repo>"
+  ],
+  "blocked_endpoints": [
+    "/admin*",
+    "/orgs/*/settings*",
+    "/user/keys*",
+    "/repos/*/*/collaborators*",
+    "/repos/*/*/hooks*",
+    "/repos/*/*/actions/secrets*"
+  ],
+  "notes": "In Fly.io Sprites Connectors, block rules are evaluated before allow rules (block wins on overlap). Replace <owner>/<repo> with your own target repository."
+}
